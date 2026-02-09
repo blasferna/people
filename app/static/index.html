@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>People - Búsqueda Inteligente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a 50%, #020617);
+            min-height: 100vh;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+
+<body class="text-slate-200 antialiased overflow-x-hidden" x-data="searchApp()">
+
+    <!-- Background Accents -->
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-600/20 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-purple-600/20 rounded-full blur-[120px]">
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="max-w-4xl mx-auto px-4 py-12 md:py-24">
+
+        <!-- Header -->
+        <div class="text-center mb-12 space-y-4">
+            <h1
+                class="text-5xl md:text-7xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">
+                People
+            </h1>
+            <p class="text-slate-400 text-lg font-light">Búsqueda avanzada de contribuyentes y personas</p>
+        </div>
+
+        <!-- Search Section -->
+        <div class="relative group">
+            <div
+                class="absolute -inset-1 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-1000 group-hover:duration-200">
+            </div>
+            <div class="relative flex gap-3">
+                <div class="relative flex-1">
+                    <input type="text" x-model="query" @keydown.enter="search()"
+                        placeholder="Busca por RUC, Cédula o Nombre..."
+                        class="w-full bg-slate-900/50 border border-slate-700/50 rounded-2xl py-6 px-8 text-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all font-light placeholder-slate-500 shadow-2xl"
+                        autofocus>
+                    <div class="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
+                        <svg x-show="loading" class="animate-spin h-8 w-8 text-blue-500"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                            </path>
+                        </svg>
+                    </div>
+                </div>
+                <button @click="search()"
+                    class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-8 py-6 rounded-2xl transition duration-300 shadow-lg hover:shadow-blue-500/20 active:scale-95 flex items-center gap-2">
+                    <span>Buscar</span>
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="mt-8 space-y-4" x-cloak x-show="lastSearched && (results.length > 0 || error)">
+
+            <template x-if="error">
+                <div class="p-6 glass rounded-2xl border-red-500/20 text-red-400 font-light text-center">
+                    <span x-text="error"></span>
+                </div>
+            </template>
+
+            <template x-for="result in results" :key="(result.ruc || result.cedula) + Math.random()">
+                <div class="group relative">
+                    <div
+                        class="absolute -inset-0.5 bg-gradient-to-r from-blue-500/10 to-purple-600/10 rounded-2xl blur opacity-0 group-hover:opacity-100 transition duration-500">
+                    </div>
+                    <div class="relative glass p-6 rounded-2xl transition hover:scale-[1.01] duration-300">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="space-y-1">
+                                <h3 class="text-2xl font-semibold text-white group-hover:text-blue-400 transition"
+                                    x-text="result.razonsocial || (result.nombres + ' ' + (result.apellidos || ''))">
+                                </h3>
+                                <div class="flex items-center gap-3 text-slate-400 font-light">
+                                    <span class="flex items-center gap-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V4a2 2 0 114 0v2m-4 0h4">
+                                            </path>
+                                        </svg>
+                                        <span
+                                            x-text="'ID: ' + (result.ruc || result.cedula) + (result.dv ? '-' + result.dv : '')"></span>
+                                    </span>
+                                    <template x-if="result.tipo">
+                                        <span class="flex items-center gap-3">
+                                            <span class="text-slate-600">•</span>
+                                            <span
+                                                class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 uppercase tracking-wider"
+                                                x-text="result.tipo == 'J' ? 'Jurídica' : 'Física'"></span>
+                                        </span>
+                                    </template>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <template x-if="result.estado">
+                                    <span
+                                        class="px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase border"
+                                        :class="result.estado == 'ACTIVO' ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/5' : 'border-amber-500/30 text-amber-400 bg-amber-500/5'"
+                                        x-text="result.estado"></span>
+                                </template>
+                                <template x-if="result.categoria && result.categoria != 0">
+                                    <span
+                                        class="px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase border border-blue-500/30 text-blue-400 bg-blue-500/5"
+                                        x-text="result.categoria"></span>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- Empty State -->
+        <div x-show="lastSearched && !loading && results.length === 0 && !error"
+            class="mt-12 text-center text-slate-500 font-light animate-pulse">
+            No se encontraron resultados para "<span x-text="lastSearched" class="font-normal"></span>"
+        </div>
+
+    </div>
+
+    <script>
+        function searchApp() {
+            return {
+                query: '',
+                lastSearched: '',
+                results: [],
+                loading: false,
+                error: null,
+                async search() {
+                    const q = this.query.trim();
+                    if (q.length < 3) {
+                        this.error = "Ingresa al menos 3 caracteres.";
+                        this.results = [];
+                        this.lastSearched = q;
+                        return;
+                    }
+
+                    this.loading = true;
+                    this.error = null;
+                    this.lastSearched = q;
+
+                    try {
+                        const response = await fetch(`/search?query=${encodeURIComponent(q)}`);
+                        if (!response.ok) throw new Error('Error en la búsqueda');
+                        const data = await response.json();
+                        this.results = Array.isArray(data) ? data : [data].filter(i => i);
+                    } catch (e) {
+                        this.error = "No se pudo conectar con el servidor.";
+                        this.results = [];
+                    } finally {
+                        this.loading = false;
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

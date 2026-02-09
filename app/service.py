@@ -5,6 +5,8 @@ from typing import List, Optional
 import pandas as pd
 import sqlalchemy
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.middleware.cors import CORSMiddleware
 
@@ -47,6 +49,19 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware, allow_origins=["*"], allow_headers=["*"], allow_methods=["*"]
 )
+
+# Serve static files
+os.makedirs("app/static", exist_ok=True)
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+
+
+@app.get("/ui", response_class=HTMLResponse)
+async def read_ui():
+    try:
+        with open("app/static/index.html", "r") as f:
+            return f.read()
+    except FileNotFoundError:
+        return "UI file not found. Please ensure app/static/index.html exists."
 
 
 @app.on_event("startup")

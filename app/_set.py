@@ -267,20 +267,20 @@ class PersonasJuridicasCrawler:
 
     def process_dataframe(self, df):
         for index, row in df.iterrows():
-            if row[0] == "NaN":
+            if row.iloc[0] == "NaN":
                 continue
             try:
-                ruc = row[0]
-                dv = row[1]
-                category = row[3]
+                ruc = row.iloc[0]
+                dv = row.iloc[1]
+                category = row.iloc[3]
             except IndexError:
-                ruc = row[0]
-                dv = row[1]
-                if row[2].endswith("PEQUENO"):
+                ruc = row.iloc[0]
+                dv = row.iloc[1]
+                if str(row.iloc[2]).endswith("PEQUENO"):
                     category = "PEQUENO"
-                elif row[2].endswith("MEDIANO"):
+                elif str(row.iloc[2]).endswith("MEDIANO"):
                     category = "MEDIANO"
-                elif row[2].endswith("GRANDE"):
+                elif str(row.iloc[2]).endswith("GRANDE"):
                     category = "GRANDE"
                 else:
                     category = "DESCONOCIDO"
